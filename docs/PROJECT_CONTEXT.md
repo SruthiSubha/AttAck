@@ -39,7 +39,7 @@ Not yet built:
 - Final dashboard results backed by real experiments
 - Deployment
 
-The standalone `first_call.py` cache exercise exists, but no real API call or key
+The standalone `scripts/first_call.py` cache exercise exists, but no real API call or key
 is configured. No GitHub, Hugging Face, or Colab setup has been completed.
 
 The next milestone is **2A: accounts + first live Gemini call**. It is blocked

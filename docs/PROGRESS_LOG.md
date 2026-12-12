@@ -3,7 +3,7 @@
 ## 2026-12-12 — Week 1, Day 1
 
 ### Done
-- Created `first_call.py` for a Gemini text call with a local SQLite response cache.
+- Created `scripts/first_call.py` for a Gemini text call with a local SQLite response cache.
 - Added setup instructions in `README.md`, dependency declaration, and ignores for local environment, secrets, and cache files.
 - Created the Python virtual environment and installed the Gemini SDK.
 - Verified cache behavior with a mocked model: first prompt was a miss, repeat was a hit, and a changed prompt was a miss.
@@ -16,7 +16,7 @@
 ### Next
 - Set up the planned free accounts.
 - Use a Gemini API key only if the available usage meets the project's no-cost requirement; keep it in the terminal environment, not in source code.
-- Run `first_call.py` twice and confirm `MISS`, then `HIT`.
+- Run `scripts/first_call.py` twice and confirm `MISS`, then `HIT`.
 
 ## 2026-12-12 — Local safe prototype
 
@@ -52,13 +52,13 @@
 
 ### Project foundation
 - Established `AttackReplay` as a local AI security research project.
-- Created `PROJECT_CONTEXT.md` with the project scope, five attack areas, six defense layers, release roadmap, datasets, safety rules, target roles, and interview story.
+- Created `docs/PROJECT_CONTEXT.md` with the project scope, five attack areas, six defense layers, release roadmap, datasets, safety rules, target roles, and interview story.
 - Initialized a local Git repository on `main`.
 - Added project setup and run documentation in `README.md`.
 - Added virtual-environment, dependency, build, environment, cache, database, and local-generated-file ignore rules.
 
 ### Week 1 prototype and dependency setup
-- Created `first_call.py` as a separate Gemini API/caching learning exercise.
+- Created `scripts/first_call.py` as a separate Gemini API/caching learning exercise.
 - Added a local SQLite response cache keyed by model plus prompt hash.
 - Implemented cache-miss and cache-hit behavior.
 - Created a Python virtual environment and installed `google-genai`.
@@ -205,7 +205,7 @@
 ### Done
 - Reviewed the complete pasted AttackReplay milestone specification.
 - Replaced the context file with a concise current-state project context.
-- Added `MILESTONES.md` with the master rules, milestone 2A–4D sequence,
+- Added `docs/MILESTONES.md` with the master rules, milestone 2A–4D sequence,
   report format, and exact primary commit-message patterns.
 - Added an explicit `MODE=mock|real` configuration boundary.
 - Real mode now fails fast with a clear error because no real agent milestone
@@ -225,7 +225,7 @@
 - Added `.env.example` for Gemini, Groq, Hugging Face, model, and mode settings.
 - Added a local `.env` file for secrets.
 - Added `.env` and `.env.*` ignore rules, with `.env.example` explicitly allowed.
-- Added `python-dotenv` loading to `first_call.py` and the FastAPI backend.
+- Added `python-dotenv` loading to `scripts/first_call.py` and the FastAPI backend.
 - Updated README instructions for copying the template and keeping keys out of Git.
 
 ### Safety
@@ -235,7 +235,7 @@
 ## 2026-12-12 — Groq key loading
 
 ### Done
-- Added `groq_call.py` with `python-dotenv` loaded at module start.
+- Added `scripts/groq_call.py` with `python-dotenv` loaded at module start.
 - Added `GROQ_API_KEY` lookup through `os.environ.get("GROQ_API_KEY")`.
 - Kept the OpenAI-compatible Groq endpoint at
   `https://api.groq.com/openai/v1`.
@@ -243,3 +243,18 @@
   `requirements.txt`.
 - Verified the script contains no literal key or Groq key prefix.
 - Confirmed `.env` remains ignored and `.env.example` remains available for Git.
+
+## 2026-12-12 — Gemini credential verification
+
+### Executed
+- Ran the backend pytest suite: 3 tests passed.
+- Ran frontend ESLint: passed.
+- Ran the Next.js production build: passed.
+- Started the FastAPI server on loopback and verified `GET /api/health`.
+- Ran `scripts/first_call.py` against Gemini using the key from `.env`.
+
+### Result
+- Google rejected the configured Gemini key with HTTP 400 `API_KEY_INVALID`.
+- The Groq key is empty, so the Groq live-call exercise was not run.
+- The application remains in mock mode and made no real tool or agent calls.
+- A secret-safe execution record was created in `docs/RUN_LOG.txt`.
