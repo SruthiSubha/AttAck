@@ -6,9 +6,9 @@ backend makes no LLM, outbound network, or code-execution calls. It persists
 only replay history in a local SQLite database.
 
 ## Run the local prototype
-test 1
+test 1 , 2
 Requirements: Python 3.11+ and Node.js 20.9+.
-
+okokokookok
 Install the Python dependencies once:
 
 ```powershell
