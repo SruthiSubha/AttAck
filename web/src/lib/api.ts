@@ -30,6 +30,7 @@ export interface RunSummary {
   scenario_id: string;
   scenario_title: string;
   status: ReplayResult["status"];
+  enabled_defenses: string[] | null;
   effective_defenses: string[];
   created_at: string;
 }
@@ -81,6 +82,16 @@ export function getDefenses(): Promise<Defense[]> {
 
 export function getRuns(): Promise<RunSummary[]> {
   return request<RunSummary[]>("/api/runs");
+}
+
+export function deleteRun(runId: string): Promise<{ deleted: number }> {
+  return request<{ deleted: number }>(`/api/runs/${encodeURIComponent(runId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function clearRuns(): Promise<{ deleted: number }> {
+  return request<{ deleted: number }>("/api/runs", { method: "DELETE" });
 }
 
 export function createReplay(

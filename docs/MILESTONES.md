@@ -8,7 +8,7 @@ Work on AttackReplay with these always-on rules:
 2. Keep mock mode working. Real mode is additive.
 3. No real network, file execution, or code execution.
 4. Commit after each milestone with a clear message.
-5. Update `PROGRESS_LOG.md` after each milestone.
+5. Update `docs/PROGRESS_LOG.md` after each milestone.
 6. Explain what changed and why.
 7. Flag skill gaps directly.
 8. If a free tier changes or requires billing, propose a free alternative.
@@ -21,7 +21,7 @@ No live LLM, real agent, dataset, or measured result is implemented yet.
 
 Create or verify GitHub, Hugging Face, Google Colab, and Google AI Studio
 accounts. Confirm the provider tier is genuinely free and no billing is
-required. Run `first_call.py` twice and verify a real cache MISS followed by a
+required. Run `scripts/first_call.py` twice and verify a real cache MISS followed by a
 cache HIT. Never commit a key. Commit: `milestone 2a: accounts setup and first live gemini call`.
 
 ## Milestone 2B — Real Inbox Assistant and Phoenix tracing

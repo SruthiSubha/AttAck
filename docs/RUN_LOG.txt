@@ -1,0 +1,63 @@
+AttackReplay execution log
+Date: 2026-12-12
+
+[PASS] Repository secret configuration scan
+- .env exists.
+- GEMINI_API_KEY is populated.
+- GROQ_API_KEY is not populated.
+- HUGGINGFACE_API_TOKEN is not populated.
+- MODE=mock.
+- Secret values were not printed or stored in this log.
+
+[PASS] Backend tests
+- Command: .\.venv\Scripts\python.exe -m pytest tests/test_api.py -q
+- Result: 3 tests passed.
+
+[FAIL] Gemini live-call exercise
+- Command: .\.venv\Scripts\python.exe .\scripts\first_call.py
+- Result: Google returned HTTP 400 INVALID_ARGUMENT: API_KEY_INVALID.
+- Meaning: the GEMINI_API_KEY in .env is present but not accepted by Google.
+- No response was cached.
+- No key value was printed or modified.
+
+[PASS] Frontend lint
+- Command: npm run lint
+- Result: ESLint passed.
+
+[PASS] Frontend production build
+- Command: npm run build
+- Result: Next.js TypeScript and production build passed.
+- Route / was prerendered successfully.
+
+[PASS] FastAPI health check
+- Server command: .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
+- Health response: {"status":"ok","mode":"safe-mock","external_calls":"disabled"}
+- Result: server started and the /api/health endpoint responded locally.
+
+[NOT RUN] Groq live-call exercise
+- GROQ_API_KEY is empty in .env.
+- scripts/groq_call.py requires a populated key and was not executed.
+
+[CURRENT PROJECT STATE]
+- The application remains in deterministic mock mode.
+- No LangGraph victim agent or live provider agent was added.
+- No outbound execution, real-file access, or external tool call is enabled.
+
+## 2026-12-12 runtime launch
+
+[PASS] Backend started
+- Service: FastAPI / Uvicorn
+- Address: http://127.0.0.1:8001
+- Process: running in the background
+- No test suite was run.
+
+[PASS] Frontend started
+- Service: Next.js development server
+- Address: http://localhost:3000
+- Network address: http://192.168.56.1:3000
+- Process: running in the background
+- No test suite was run.
+
+[PASS] Browser opened
+- Opened http://localhost:3000
+- Page title: AttackReplay | AI Security Lab

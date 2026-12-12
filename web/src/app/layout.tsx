@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AttackReplay | AI Security Lab",
+  title: "AttackReplay | AI Attack Lab",
   description:
-    "A local-only AI security research lab for replaying synthetic attack scenarios and testing defenses.",
+    "Safely replay synthetic AI attack scenarios, test simulated defenses, and inspect local-only outcomes.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

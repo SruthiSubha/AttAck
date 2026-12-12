@@ -19,13 +19,14 @@ You are working on AttackReplay, a local-only AI security research project.
 The deterministic safe-mock prototype is built:
 
 - FastAPI backend
-- Next.js, React, TypeScript, and Tailwind frontend
-- Three working UI screens
-- Six synthetic scenarios
+- Next.js and React frontend
+- Single-page lab with five incident-inspired, four-step mock replays
+- Six synthetic scenarios in the backend catalog
 - Six simulated defense toggles
 - SQLite replay history
-- Five-attempt UTC daily limit
-- React Flow trace canvas
+- Unlimited local simulation attempts with individual and bulk history deletion
+- Defense success percentages calculated from matching local mock runs and
+  clearly distinguished from real-world measurements
 - Backend tests
 - Frontend lint and production build
 
@@ -35,11 +36,11 @@ Not yet built:
 - LangGraph agents
 - Arize Phoenix tracing
 - Real defense models
-- Attack datasets or measured attack rates
+- Attack datasets or real-world measured attack rates
 - Final dashboard results backed by real experiments
 - Deployment
 
-The standalone `first_call.py` cache exercise exists, but no real API call or key
+The standalone `scripts/first_call.py` cache exercise exists, but no real API call or key
 is configured. No GitHub, Hugging Face, or Colab setup has been completed.
 
 The next milestone is **2A: accounts + first live Gemini call**. It is blocked
@@ -77,7 +78,7 @@ they work and build defenses that stop them.
 - Tracing: Arize Phoenix
 - Backend: FastAPI, Pydantic, SQLite
 - Frontend: Next.js, React, TypeScript, Tailwind
-- Visual tracing: React Flow
+- Visual tracing: CSS-based replay steps
 - Hosting: Vercel and Render
 - Code: GitHub
 
@@ -87,7 +88,7 @@ they work and build defenses that stop them.
 - No real attacker server or outbound network.
 - Simulated tools only.
 - No real file changes or code execution.
-- Five replay attempts per visitor per UTC day.
+- Unlimited local simulation attempts.
 - Label all research output clearly.
 
 ### Datasets

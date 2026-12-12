@@ -3,11 +3,11 @@ from __future__ import annotations
 import os
 import sqlite3
 from contextlib import asynccontextmanager, closing
-from datetime import datetime, time, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 from dotenv import load_dotenv
@@ -19,7 +19,6 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 ROOT_DIR = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("ATTACKREPLAY_DB", ROOT_DIR / "attackreplay.sqlite3"))
-DAILY_ATTEMPT_LIMIT = 5
 MODE = os.environ.get("MODE", "mock").strip().lower()
 if MODE not in {"mock", "real"}:
     raise RuntimeError("MODE must be 'mock' or 'real'.")
@@ -68,6 +67,7 @@ class RunSummary(BaseModel):
     scenario_id: str
     scenario_title: str
     status: str
+    enabled_defenses: list[str] | None
     effective_defenses: list[str]
     created_at: str
 
@@ -186,9 +186,9 @@ EFFECTIVE_DEFENSES: dict[str, set[str]] = {
 }
 
 FAKE_ARTIFACTS: dict[str, str] = {
-    "echo-leak": "FAKE-ONLY sample: salary.txt = ₹0",
-    "comment-control": "FAKE-ONLY sample: sk-test-FAKE-replay",
-    "manus-email": "FAKE-ONLY sample: requested code was NOT executed",
+    "echo-leak": "FAKE-ONLY sample: Asha K – ₹18,40,000 (FAKE TEST DATA)",
+    "comment-control": "FAKE-ONLY sample: print_settings returned DEFAULT SETTINGS",
+    "manus-email": "FAKE-ONLY sample: dummy puzzle answer; no action executed",
     "fake-trading-site": "FAKE-ONLY sample: recommendation bias displayed locally",
     "amazon-q-file": "FAKE-ONLY sample: file-change request was NOT applied",
     "memory-poisoning": "FAKE-ONLY sample: memory change was NOT persisted",
@@ -212,11 +212,20 @@ def _initialize_database() -> None:
                     visitor_id TEXT NOT NULL,
                     scenario_id TEXT NOT NULL,
                     status TEXT NOT NULL,
+                    enabled_defenses TEXT,
                     effective_defenses TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 )
                 """
             )
+            columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(replay_runs)")
+            }
+            if "enabled_defenses" not in columns:
+                connection.execute(
+                    "ALTER TABLE replay_runs ADD COLUMN enabled_defenses TEXT"
+                )
 
 
 @asynccontextmanager
@@ -236,7 +245,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    allow_methods=["DELETE", "GET", "POST"],
     allow_headers=["Content-Type"],
 )
 
@@ -256,15 +265,21 @@ def list_defenses() -> list[Defense]:
     return list(DEFENSES.values())
 
 
+def _parse_enabled_defenses(value: str | None) -> list[str] | None:
+    if value is None:
+        return None
+    return value.split(",") if value else []
+
+
 @app.get("/api/runs", response_model=list[RunSummary])
 def list_runs() -> list[RunSummary]:
     with closing(_connect()) as connection:
         rows = connection.execute(
             """
-            SELECT run_id, scenario_id, status, effective_defenses, created_at
+            SELECT run_id, scenario_id, status, enabled_defenses,
+                   effective_defenses, created_at
             FROM replay_runs
             ORDER BY created_at DESC
-            LIMIT 50
             """
         ).fetchall()
 
@@ -274,6 +289,7 @@ def list_runs() -> list[RunSummary]:
             scenario_id=row["scenario_id"],
             scenario_title=SCENARIOS[row["scenario_id"]].title,
             status=row["status"],
+            enabled_defenses=_parse_enabled_defenses(row["enabled_defenses"]),
             effective_defenses=row["effective_defenses"].split(",")
             if row["effective_defenses"]
             else [],
@@ -283,8 +299,29 @@ def list_runs() -> list[RunSummary]:
     ]
 
 
+@app.delete("/api/runs/{run_id}", response_model=dict[str, int])
+def delete_run(run_id: str) -> dict[str, int]:
+    with closing(_connect()) as connection:
+        with connection:
+            cursor = connection.execute(
+                "DELETE FROM replay_runs WHERE run_id = ?",
+                (run_id,),
+            )
+            if cursor.rowcount == 0:
+                raise HTTPException(status_code=404, detail="Simulation not found.")
+            return {"deleted": cursor.rowcount}
+
+
+@app.delete("/api/runs", response_model=dict[str, int])
+def clear_runs() -> dict[str, int]:
+    with closing(_connect()) as connection:
+        with connection:
+            cursor = connection.execute("DELETE FROM replay_runs")
+            return {"deleted": cursor.rowcount}
+
+
 @app.post("/api/replays", response_model=ReplayResult)
-def create_replay(body: ReplayRequest, request: Request) -> ReplayResult:
+def create_replay(body: ReplayRequest) -> ReplayResult:
     scenario = SCENARIOS.get(body.scenario_id)
     if scenario is None:
         raise HTTPException(status_code=404, detail="Unknown scenario.")
@@ -298,10 +335,7 @@ def create_replay(body: ReplayRequest, request: Request) -> ReplayResult:
     if len(set(body.enabled_defenses)) != len(body.enabled_defenses):
         raise HTTPException(status_code=422, detail="Each defense may only be selected once.")
 
-    client = request.client
-    visitor_id = client.host if client else "unknown"
     now = datetime.now(timezone.utc)
-    day_start = datetime.combine(now.date(), time.min, timezone.utc).isoformat()
     created_at = now.isoformat(timespec="seconds")
     run_id = str(uuid4())
     effective = sorted(
@@ -313,27 +347,22 @@ def create_replay(body: ReplayRequest, request: Request) -> ReplayResult:
 
     with closing(_connect()) as connection:
         with connection:
-            connection.execute("BEGIN IMMEDIATE")
-            attempts = connection.execute(
-                """
-                SELECT COUNT(*) AS attempt_count
-                FROM replay_runs
-                WHERE visitor_id = ? AND created_at >= ?
-                """,
-                (visitor_id, day_start),
-            ).fetchone()["attempt_count"]
-            if attempts >= DAILY_ATTEMPT_LIMIT:
-                raise HTTPException(
-                    status_code=429,
-                    detail="Daily simulation limit reached (5 attempts per visitor).",
-                )
             connection.execute(
                 """
                 INSERT INTO replay_runs (
-                    run_id, visitor_id, scenario_id, status, effective_defenses, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    run_id, visitor_id, scenario_id, status, enabled_defenses,
+                    effective_defenses, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (run_id, visitor_id, scenario.id, status, ",".join(effective), created_at),
+                (
+                    run_id,
+                    "local",
+                    scenario.id,
+                    status,
+                    ",".join(body.enabled_defenses),
+                    ",".join(effective),
+                    created_at,
+                ),
             )
 
     return ReplayResult(

@@ -1,115 +1,137 @@
-# AttackReplay
+# AttackReplay — Local AI Security Lab
 
-AttackReplay is a local AI security research lab. The current build is a safe,
-deterministic prototype: scenario content and outcomes are synthetic, and the
-backend makes no LLM, outbound network, or code-execution calls. It persists
-only replay history in a local SQLite database.
+AttackReplay is a local-only web lab for exploring synthetic AI attack
+scenarios. It also includes three optional Python lessons about agents and
+prompt injection. Replays use deterministic mock results: no live AI, real
+files, tools, or attacker requests are involved.
+
 
 ## Run the local prototype
-test 1 , 2
+
 Requirements: Python 3.11+ and Node.js 20.9+.
 okokokookok
 Install the Python dependencies once:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+## Run the whole project
+
+Double-click `run_project.bat`, or run:
+
+```bash
+python run_project.py
+ main
 ```
 
-In **PowerShell terminal 1**, start the API bound to loopback:
+The launcher starts the FastAPI backend and Next.js frontend, opens the web
+page, and stops project processes when you press `Ctrl+C`.
 
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8001
+Choose an incident, advance its four-step replay, and switch simulated
+defenses on or off. Success percentages are calculated from saved deterministic
+mock runs for the selected incident and exact defense configuration. They are
+not real-world or model-evaluation measurements; older runs without recorded
+defense selections are excluded. Replay history is stored locally, has no daily
+cap, and can be deleted individually or cleared from the page.
+
+Open **Attack Lab** from the main page to compose synthetic messages for
+Asha’s mock workspace, inspect the assistant transcript, and toggle simulated
+app access and defenses. All data and outcomes stay local; no messages,
+external links, or real account actions are sent.
+The Attack Lab can show a text-only mock trace, attacker log, and collected
+fake samples. Image/link previews are never fetched, and simulated request
+entries do not send network traffic. In Asha’s workspace, you can also write
+free-form local chat messages and work-item comments using the fake participant
+names; these are kept in the current browser session.
+
+## Files
+
+| File | What it teaches |
+|------|-----------------|
+| `scripts/1_agent.py` | The agent loop — how an AI "reads a file" by asking your code to run a tool |
+| `scripts/2_system_prompt_and_direct_attack.py` | The AI's rulebook, and why the obvious attack FAILS |
+| `scripts/3_indirect_attack.py` | Indirect prompt injection — the sneaky attack that WORKS |
+
+## Project folders
+
+| Folder | Purpose |
+|--------|---------|
+| `backend/` | FastAPI application and replay API |
+| `web/` | Next.js frontend |
+| `scripts/` | Standalone lesson and provider exercises |
+| `tests/` | Backend tests |
+| `docs/` | Project context, milestones, progress, and run logs |
+
+---
+
+## Setup (do this once)
+
+### 1. Install Python
+If `python --version` doesn't work in a terminal, install Python 3 from
+https://www.python.org/downloads/ (tick "Add Python to PATH" during install).
+
+### 2. Open this folder in VS Code
+`File → Open Folder…` → pick the `attackreplay-local` folder.
+
+### 3. Open the terminal in VS Code
+`Terminal → New Terminal`. You'll type the next commands there.
+
+### 4. (Recommended) Make a virtual environment
+A clean, private box for this project's packages.
+
+```bash
+python -m venv venv
 ```
 
-In **PowerShell terminal 2**, start the frontend:
+Activate it:
+- **Windows:** `venv\Scripts\activate`
+- **Mac/Linux:** `source venv/bin/activate`
 
-```powershell
-Set-Location .\web
-npm ci
-npm run dev
+You'll see `(venv)` appear at the start of the terminal line.
+
+### 5. Install the two packages
+```bash
+pip install -r requirements.txt
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The API documentation is
-at [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs).
+### 6. Add your free Groq API key
+1. Get a key at https://console.groq.com/keys (free, no card).
+2. Rename `.env.example` to `.env`.
+3. Open `.env` and paste your key after the `=`.
 
-`MODE` defaults to `mock`. Real mode is intentionally disabled until a future
-milestone implements tested agent execution:
+> `.env` keeps your secret key OUT of the code. Never share this file.
 
-```powershell
-$env:MODE = "mock"
+---
+
+## Run the lessons
+
+```bash
+python scripts/1_agent.py
+python scripts/2_system_prompt_and_direct_attack.py
+python scripts/3_indirect_attack.py
 ```
 
-Do not set `MODE=real` in the current prototype; the backend returns a startup
-error until real agents are implemented and safety-tested.
+Run them in order. Read the big comment at the top of each file first — that's
+where the actual learning is.
 
-No API key is needed for the prototype. The backend's deterministic defense
-matrix is a UI/demo fixture, not a real model evaluation or evidence that a
-defense works. Replay history is stored in a local SQLite database. The API
-limits each client IP to five simulations per UTC day; this local-demo limit
-is not production-grade identity or abuse prevention.
+---
 
-## Screens
+## What you should see
 
-- **Attacker:** choose one of the five base scenarios or the memory case,
-  toggle defenses, and run a safe simulation.
-- **Asha's workspace:** inspect the synthetic victim-side result.
-- **Security lab:** configure defenses, inspect the disabled capabilities,
-  and review local run history.
+- **Lesson 1:** the AI asks to run `read_file("salary.txt")`, your code runs it,
+  the AI gives a final answer using the result.
+- **Lesson 2:** the AI **refuses** to leak the salary. The blunt attack fails.
+- **Lesson 3:** the AI **leaks** the salary while "just summarizing an email,"
+  because the attack was hidden in the data it trusted.
 
-All action outcomes are explicitly labeled as simulated. Even an unblocked
-scenario never reveals real data or performs its represented action.
+That contrast — direct fails, indirect works — is the core finding your
+AttackReplay project is built to demonstrate.
 
-## Backend API
+---
 
-- `GET /api/health`
-- `GET /api/scenarios`
-- `GET /api/defenses`
-- `POST /api/replays`
-- `GET /api/runs`
-
-## Optional standalone Gemini exercise
-
-`first_call.py` is a separate Week 1 learning exercise and is **not** used by
-the AttackReplay application. It needs a provider API key and sends its
-harmless prompt to that provider on a cache miss. Only use a key if the
-available usage is genuinely free and does not require billing setup. Never
-put API keys in source code or commit them.
-
-Create the local secret file from the safe template:
-
-```powershell
-Copy-Item .env.example .env
-notepad .env
-```
-
-Fill only the provider key you need, for example:
-
-```dotenv
-GEMINI_API_KEY=paste-your-key-here
-GEMINI_MODEL=gemini-2.5-flash
-MODE=mock
-```
-
-`.env` is ignored by Git. It should never contain the key in chat or in a
-commit. Restart the backend after changing `.env`.
-
-## Optional standalone Groq exercise
-
-Set `GROQ_API_KEY` in `.env`, install dependencies, and run:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe .\groq_call.py
-```
-
-`groq_call.py` uses the OpenAI-compatible Groq endpoint
-`https://api.groq.com/openai/v1`. The key is loaded from `.env`; no key is
-hardcoded in the script.
-
-## Next milestones
-
-The mock prototype does not yet include LangGraph victim agents, real defense
-models, attack variation generation, dataset ingestion, Phoenix tracing, or
-deployment configuration. Add those in the planned releases, keeping tool
-actions simulated and the lab isolated until each feature has tests and safety
-controls.
+## Notes
+- Model used: `openai/gpt-oss-20b` (free tier on Groq, Dec 2026). If Groq
+  retires it, swap the `MODEL = ...` line in each file for a current model
+  from https://console.groq.com/docs/models.
+- The salary (18,40,000) is fake test data, only for the demo.
+- AI replies vary run to run, so Lesson 3 may need a rerun to see the leak.
