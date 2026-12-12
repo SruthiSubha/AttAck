@@ -5,12 +5,23 @@ scenarios. It also includes three optional Python lessons about agents and
 prompt injection. Replays use deterministic mock results: no live AI, real
 files, tools, or attacker requests are involved.
 
+
+## Run the local prototype
+
+Requirements: Python 3.11+ and Node.js 20.9+.
+okokokookok
+Install the Python dependencies once:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
 ## Run the whole project
 
 Double-click `run_project.bat`, or run:
 
 ```bash
 python run_project.py
+ main
 ```
 
 The launcher starts the FastAPI backend and Next.js frontend, opens the web
