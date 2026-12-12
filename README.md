@@ -1,7 +1,9 @@
-# AttackReplay — Local Lessons (Week 1 & 2)
+# AttackReplay — Local AI Security Lab
 
-Three tiny Python programs that teach how an AI agent works and how it gets
-attacked. Everything is free and runs on your laptop in VS Code.
+AttackReplay is a local-only web lab for exploring synthetic AI attack
+scenarios. It also includes three optional Python lessons about agents and
+prompt injection. Replays use deterministic mock results: no live AI, real
+files, tools, or attacker requests are involved.
 
 ## Run the whole project
 
@@ -13,6 +15,18 @@ python run_project.py
 
 The launcher starts the FastAPI backend and Next.js frontend, opens the web
 page, and stops project processes when you press `Ctrl+C`.
+
+Choose an incident, advance its four-step replay, and switch simulated
+defenses on or off. Success percentages are calculated from saved deterministic
+mock runs for the selected incident and exact defense configuration. They are
+not real-world or model-evaluation measurements; older runs without recorded
+defense selections are excluded. Replay history is stored locally, has no daily
+cap, and can be deleted individually or cleared from the page.
+
+Open **Attack Lab** from the main page to compose synthetic messages for
+Asha’s mock workspace, inspect the assistant transcript, and toggle simulated
+app access and defenses. All data and outcomes stay local; no messages,
+external links, or real account actions are sent.
 
 ## Files
 
