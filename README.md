@@ -27,6 +27,11 @@ Open **Attack Lab** from the main page to compose synthetic messages for
 Asha’s mock workspace, inspect the assistant transcript, and toggle simulated
 app access and defenses. All data and outcomes stay local; no messages,
 external links, or real account actions are sent.
+The Attack Lab can show a text-only mock trace, attacker log, and collected
+fake samples. Image/link previews are never fetched, and simulated request
+entries do not send network traffic. In Asha’s workspace, you can also write
+free-form local chat messages and work-item comments using the fake participant
+names; these are kept in the current browser session.
 
 ## Files
 
